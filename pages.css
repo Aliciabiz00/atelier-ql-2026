@@ -1,0 +1,26 @@
+/* Héyo · pages publiques (confidentialité, conditions, sécurité des enfants, suppression de compte, aide) */
+:root{--bg:#FBFAFE;--ink:#1D1538;--ink-2:#4A4166;--line:#E6E0F7;--nuit:#2A1B5C;--citron:#D9FF4D;--card:#FFFFFF;--link:#5B3FD1}
+@media (prefers-color-scheme:dark){:root{--bg:#140E26;--ink:#F3F0FF;--ink-2:#C9C0E8;--line:#33285A;--card:#1E1638;--link:#B9A8FF}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--nuit);color:#fff;padding:22px 16px 18px}
+header .in,main,footer .in{max-width:720px;margin:0 auto}
+.logo{font-weight:800;font-size:30px;letter-spacing:-.02em;color:#fff;text-decoration:none}
+.tag{display:block;color:var(--citron);font-weight:700;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:14px;font-size:14px}
+nav a{color:#E8E2FF;text-decoration:none;border-bottom:1px solid transparent}
+nav a[aria-current=page]{color:var(--citron);border-bottom-color:var(--citron)}
+main{padding:24px 16px 40px}
+h1{font-size:28px;line-height:1.2;margin:0 0 6px}
+.maj{color:var(--ink-2);font-size:14px;margin:0 0 20px}
+h2{font-size:19px;margin:28px 0 8px}
+p,li{color:var(--ink)}
+ul{padding-left:22px}
+li{margin:4px 0}
+a{color:var(--link)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:16px 0}
+.box p{margin:6px 0}
+.urgent{border-left:4px solid #E5484D}
+footer{border-top:1px solid var(--line);padding:18px 16px 28px;color:var(--ink-2);font-size:13.5px}
+footer p{margin:4px 0}

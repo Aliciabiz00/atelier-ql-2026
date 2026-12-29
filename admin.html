@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Héyo · Administration</title>
+<link rel="icon" href="icones/icone-192.png">
+<style>
+/* Héyo · plateforme d'administration (réservée au compte d'Alicia ; le serveur refuse tout autre compte).
+   Des chiffres et les contenus déjà publics : jamais d'e-mail, jamais de message privé. */
+:root{--bg:#F6F4FC;--card:#FFFFFF;--ink:#23163F;--ink-2:#4F4570;--ink-3:#665B84;--line:#E6E0F7;--soft:#EDE8FF;--violet:#6B4EE6;--nuit:#2A1B5C;--citron:#D9FF4D;--go:#14804A;--red:#B3261E;--peche:#FFB38A;--turq:#7FD8E6;--lilas:#B9A2FF}
+@media (prefers-color-scheme:dark){:root{--bg:#140E26;--card:#1E1636;--ink:#F3EEFF;--ink-2:#C6BCE3;--ink-3:#9D92BE;--line:#352A57;--soft:#2A2150;--violet:#B9A2FF;--nuit:#0D091A}}
+*{box-sizing:border-box}
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--violet)}
+.top{position:sticky;top:0;z-index:5;background:var(--nuit);color:#F3EEFF;display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.top b{font-size:19px;letter-spacing:-.01em}.top b i{font-style:normal;color:var(--citron)}
+.top nav{display:flex;gap:4px;flex-wrap:wrap}
+.top nav button{background:transparent;border:0;color:#D8CFF7;padding:8px 12px;border-radius:999px;cursor:pointer;font-weight:600}
+.top nav button[aria-pressed="true"]{background:var(--citron);color:#23163F}
+.top .r{margin-left:auto;display:flex;gap:10px;align-items:center;font-size:13px;color:#D8CFF7}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:26px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:18px;margin:26px 0 10px}
+.sub{color:var(--ink-3);margin:0 0 16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi span{font-weight:600;color:var(--ink-2)}.kpi small{display:block;color:var(--ink-3);font-size:13px}
+.kpi.alert{border-color:var(--violet);box-shadow:inset 0 0 0 1px var(--violet)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card h3{margin:0 0 2px;font-size:15px}.card .muted{color:var(--ink-3);font-size:13px;margin:0 0 8px}
+.chart svg{width:100%;height:150px;display:block}
+.chart .tot{float:right;font-weight:700;color:var(--ink-2)}
+.funnel{display:grid;gap:8px}
+.fun{display:grid;grid-template-columns:minmax(0,15em) 1fr 5.5em;gap:10px;align-items:center}
+.fun .bar{height:22px;background:var(--soft);border-radius:6px;overflow:hidden}.fun .bar i{display:block;height:100%;background:var(--violet);border-radius:6px}
+.fun em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.fun small{display:block;color:var(--ink-3);font-weight:400}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink-2);cursor:pointer;white-space:nowrap;user-select:none}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+.tblw{overflow:auto;border-radius:14px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.tools input,.tools select{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
+.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;background:var(--violet);color:#fff}
+.btn.ghost{background:var(--soft);color:var(--violet)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600}
+.chip[aria-pressed="true"]{background:var(--soft);border-color:var(--violet);color:var(--violet)}
+.chip b{margin-left:4px}
+.tag{display:inline-block;border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:700;background:var(--soft);color:var(--violet)}
+.tag.go{background:#DFF3E7;color:#0F6B3D}.tag.warn{background:#FFE2CF;color:#7A3A12}.tag.no{background:#EEE;color:#555}
+.shops{display:grid;gap:12px}
+.shop{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;display:grid;gap:8px}
+.shop.late{border-color:var(--peche);box-shadow:inset 0 0 0 1px var(--peche)}
+.shop .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.shop .h b{font-size:17px}
+.shop .meta{color:var(--ink-3);font-size:13.5px}
+.shop .f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.shop label{font-size:12.5px;font-weight:700;color:var(--ink-2);display:grid;gap:3px}
+.shop input,.shop select,.shop textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:7px 9px;width:100%}
+.shop textarea{min-height:56px;resize:vertical}
+.hist{font-size:12.5px;color:var(--ink-3)}
+.ans{display:flex;flex-wrap:wrap;gap:6px 14px;background:var(--soft);border-radius:12px;padding:8px 12px;font-size:14px;color:var(--ink-2)}
+.login{max-width:380px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;display:grid;gap:12px}
+.login input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px}
+.err{color:var(--red);margin:0}
+.note{background:var(--soft);border-radius:14px;padding:10px 14px;color:var(--ink-2);font-size:14px}
+.empty{color:var(--ink-3);padding:16px 0}
+.form-add{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:14px}
+.form-add input,.form-add select{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+input,select,textarea{font-size:16px!important}
+@media (max-width:640px){.top{padding:10px 12px;gap:8px}.top nav{width:100%;overflow-x:auto;flex-wrap:nowrap}.top nav button{white-space:nowrap}.top .r{margin-left:0}h1{font-size:22px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi b{font-size:24px}.grid2{grid-template-columns:minmax(0,1fr)}.shop .f{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.fun{grid-template-columns:1fr 4.5em}.fun .bar{grid-column:1/-1;order:3}.wrap{padding:16px 12px 50px}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px;text-align:center">Chargement…</p></div>
+<script src="libs/supabase-js-2.118.0.js"></script>
+<script>
+"use strict";
+if (/iP(hone|ad|od)/.test(navigator.userAgent)) { const m = document.querySelector('meta[name="viewport"]'); if (m && !/maximum-scale/.test(m.content)) m.content += ",maximum-scale=1"; }
+const SERVER = { url: "https://bnackykjoxkudggsvkfr.supabase.co", key: "sb_publishable_54uJTcyaS0QZ4hcdAoFoPA_cQrLjJha" };
+const SB = window.supabase.createClient(SERVER.url, SERVER.key, { auth: { persistSession: true, autoRefreshToken: true, storageKey: "heyo-auth" } });
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const fmt = n => new Intl.NumberFormat("fr-FR").format(n || 0);
+const pct = (a, b) => b ? Math.round(100 * a / b) + " %" : "–";
+const DAYF = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+const DATEF = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+const d = x => x ? DATEF.format(new Date(x)) : "–";
+const ago = x => { if (!x) return "jamais"; const s = (Date.now() - new Date(x)) / 1000; return s < 3600 ? "à l’instant" : s < 86400 ? `il y a ${Math.round(s / 3600)} h` : s < 86400 * 60 ? `il y a ${Math.round(s / 86400)} j` : d(x); };
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+const CITIES = { paris: "Paris", cannes: "Cannes", "la-rochelle": "La Rochelle" };
+const zoneText = k => { const m = /^([a-z-]+)-(\d+)$/.exec(k || ""); if (!m) return k || "–"; const c = CITIES[m[1]] || m[1]; return m[1] === "paris" ? `${c} ${m[2] === "1" ? "1er" : m[2] + "e"}` : c; };
+const ZONES = [...Array.from({ length: 20 }, (_, i) => "paris-" + (i + 1)), "cannes-1", "la-rochelle-1"];
+const KINDS = { cafe: "Café", resto: "Restaurant", boulangerie: "Boulangerie, pâtisserie", bar: "Bar", epicerie: "Épicerie, primeur", librairie: "Librairie, papeterie", sport: "Sport, nautisme", autre: "Autre" };
+const STATUS = { nouveau: "Nouveau", contacte: "Contacté", rdv: "Rendez-vous", partenaire: "Partenaire", refuse: "Pas pour l’instant" };
+const ROLES = { gerant: "gérant·e ou propriétaire", salarie: "salarié·e", autre: "autre" };
+const WANTS = { visible: "être visible auprès des voisins", events: "annoncer ses événements", welcome: "une offre aux nouveaux clients", loyalty: "une carte de fidélité", hours: "du monde aux heures creuses" };
+const CALL = { matin: "le matin", midi: "le midi", aprem: "l’après-midi", soir: "en fin de journée", any: "peu importe" };
+const FROM = { voisin: "un voisin ou un client", insta: "Instagram ou les réseaux", commercant: "un autre commerçant", equipe: "l’équipe Héyo", autre: "autrement" };
+const answers = s => { const a = s.answers || {}, o = [];
+  if (a.first) o.push(`<b>${esc(a.first)}</b>${a.role ? ", " + esc(ROLES[a.role] || "") : ""}`);
+  if (a.call) o.push("À rappeler : <b>" + esc(CALL[a.call] || "") + "</b>");
+  if (a.wants && a.wants.length) o.push("Intéressé·e par : " + a.wants.map(k => esc(WANTS[k] || k)).join(", "));
+  if (a.web) o.push("En ligne : " + esc(a.web));
+  if (a.from) o.push("A connu Héyo par : " + esc(FROM[a.from] || ""));
+  return o.length ? `<div class="ans">${o.map(x => `<span>${x}</span>`).join("")}</div>` : ""; };
+const STATUS_TAG = { nouveau: "", contacte: "", rdv: "warn", partenaire: "go", refuse: "no" };
+const ST = { tab: "home", days: 30, data: null, shopsFilter: "all", memSort: ["joined_at", -1], memQ: "", memF: "all" };
+
+/* ---------- connexion ---------- */
+async function start() {
+  const { data: { session } } = await SB.auth.getSession();
+  if (!session) return showLogin();
+  const { data: ok, error } = await SB.rpc("is_admin");
+  if (error || !ok) return showLogin("Ce compte n’a pas accès à l’administration. Connecte-toi avec le compte de l’administratrice.");
+  await load();
+  render();
+}
+function showLogin(msg) {
+  $("#app").innerHTML = `<form class="login" id="f-login"><h1>Héyo · Administration</h1><p class="sub" style="margin:0">Réservé au compte de l’administratrice.</p>
+    <input id="lg" autocomplete="username" placeholder="E-mail ou identifiant" autocapitalize="none">
+    <input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe">
+    ${msg ? `<p class="err">${esc(msg)}</p>` : ""}<button class="btn" type="submit">Se connecter</button></form>`;
+  $("#f-login").addEventListener("submit", async e => {
+    e.preventDefault();
+    const login = $("#lg").value.trim().toLowerCase(), password = $("#pw").value;
+    let ok = false;
+    try {
+      if (login.includes("@")) ok = !(await SB.auth.signInWithPassword({ email: login, password })).error;
+      else { const r = await fetch(SERVER.url + "/functions/v1/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ login, password }) }); if (r.ok) { const t = await r.json(); ok = !(await SB.auth.setSession({ access_token: t.access_token, refresh_token: t.refresh_token })).error; } }
+    } catch {}
+    if (!ok) return showLogin("E-mail, identifiant ou mot de passe incorrect.");
+    start();
+  });
+}
+function showDenied() {
+  $("#app").innerHTML = `<div class="login"><h1>Accès réservé</h1><p>Ce compte n’a pas accès à l’administration de Héyo.</p><a href="./">Retour à l’appli</a></div>`;
+}
+
+/* ---------- données ---------- */
+async function load() {
+  const [st, ov, mem, sh, ct, wl] = await Promise.all([
+    SB.rpc("admin_stats", { days: ST.days }), SB.rpc("admin_overview"), SB.rpc("admin_members2"),
+    SB.from("merchant_requests").select("*").order("created_at", { ascending: false }).limit(1000), SB.rpc("admin_content"), SB.rpc("admin_waitlist")]);
+  ST.data = { stats: st.data || {}, ov: ov.data || {}, members: mem.data || [], shops: sh.data || [], content: ct.data || {}, wait: wl.data || { rows: [], by_city: [], by_quartier: [], left: 0 }, at: new Date() };
+}
+
+/* ---------- graphiques ---------- */
+function bars(daily, keys, colors) {
+  const W = 600, H = 150, pad = 18, n = daily.length, bw = (W - 2) / n;
+  const vals = daily.map(x => keys.reduce((a, k) => a + (x[k] || 0), 0)), max = Math.max(1, ...vals);
+  let g = "";
+  daily.forEach((x, i) => {
+    let y = H - pad;
+    keys.forEach((k, j) => { const h = (H - pad - 14) * (x[k] || 0) / max; if (h > 0) { y -= h; g += `<rect x="${(i * bw + 1).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${colors[j]}"><title>${DAYF.format(new Date(x.day))} : ${x[k]}</title></rect>`; } });
+  });
+  const lab = i => `<text x="${(i === 0 ? 2 : i === n - 1 ? W - 2 : i * bw + bw / 2).toFixed(1)}" y="${H - 3}" font-size="11" text-anchor="${i === 0 ? "start" : i === n - 1 ? "end" : "middle"}" fill="currentColor" opacity=".6">${DAYF.format(new Date(daily[i].day))}</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img">${g}<line x1="0" x2="${W}" y1="${H - pad}" y2="${H - pad}" stroke="currentColor" opacity=".15"/><text x="2" y="11" font-size="11" fill="currentColor" opacity=".6">max ${max}</text>${n ? lab(0) + lab(Math.floor(n / 2)) + lab(n - 1) : ""}</svg>`;
+}
+function chart(title, sub, daily, keys, colors) {
+  const tot = daily.reduce((a, x) => a + keys.reduce((b, k) => b + (x[k] || 0), 0), 0);
+  return `<div class="card chart"><span class="tot">${fmt(tot)}</span><h3>${title}</h3><p class="muted">${sub}</p>${bars(daily, keys, colors)}</div>`;
+}
+
+/* ---------- écrans ---------- */
+function viewHome() {
+  const { stats, ov, shops, members } = ST.data, a = stats.active || {}, f = stats.funnel || {}, daily = stats.daily || [];
+  const late = shops.filter(s => s.next_date && s.next_date <= today() && !["partenaire", "refuse"].includes(s.status)).length;
+  const fresh = shops.filter(s => s.status === "nouveau").length;
+  const ret = members.filter(m => m.last_active && (Date.now() - new Date(m.last_active)) < 7 * 864e5 && (Date.now() - new Date(m.joined_at)) > 7 * 864e5).length,
+    old = members.filter(m => (Date.now() - new Date(m.joined_at)) > 7 * 864e5).length;
+  const steps = [["code", "A tapé le code d’invitation"], ["zone", "A choisi son quartier"], ["profile", "A créé son profil"], ["going", "A dit « J’y vais » à une sortie"], ["friend", "A ajouté un ami"], ["posted", "A publié sur le mur"], ["push", "A activé les notifications"], ["login", "A protégé son compte (e-mail)"]];
+  return `<h1>Tableau de bord</h1><p class="sub">Mis à jour ${ST.data.at.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}. ${a.since ? `Présence suivie depuis le ${d(a.since)}.` : "La présence quotidienne est suivie à partir d’aujourd’hui."}</p>
+    <div class="kpis">
+      <div class="kpi"><b>${fmt(ov.members)}</b><span>membres</span><small>+${fmt(ov.members_7d)} sur 7 jours</small></div>
+      <div class="kpi"><b>${fmt(a.today)}</b><span>présents aujourd’hui</span><small>${fmt(a.d7)} sur 7 jours · ${fmt(a.d30)} sur 30 jours</small></div>
+      <div class="kpi"><b>${fmt(ov.profiles)}</b><span>profils créés</span><small>${pct(ov.profiles, ov.members)} des membres</small></div>
+      <div class="kpi"><b>${old ? pct(ret, old) : "–"}</b><span>reviennent</span><small>arrivés il y a plus de 7 j et revenus cette semaine (${ret}/${old})</small></div>
+      <div class="kpi"><b>${fmt(ov.push)}</b><span>notifications activées</span><small>${fmt(ov.with_login)} comptes protégés</small></div>
+      <div class="kpi"><b>${fmt(ov.messages_7d)}</b><span>messages privés (7 j)</span><small>${fmt(ov.group_messages_7d)} en groupe · ${fmt(ov.heyos_7d)} héyos</small></div>
+      <div class="kpi${fresh || late ? " alert" : ""}"><b>${fmt(shops.length)}</b><span>commerçants suivis</span><small>${fresh} nouveau${fresh > 1 ? "x" : ""} · ${late} à relancer · ${shops.filter(s => s.status === "partenaire").length} partenaire(s)</small></div>
+      <div class="kpi${stats.reports && stats.reports.open ? " alert" : ""}"><b>${fmt(stats.reports && stats.reports.open)}</b><span>signalements à traiter</span><small>${fmt(stats.reports && stats.reports.banned)} exclu(s) · à traiter dans l’appli</small></div>
+    </div>
+    <div class="tools" style="margin-top:20px"><b>Période</b>${[7, 30, 90].map(n => `<button class="chip" data-days="${n}" aria-pressed="${ST.days === n}">${n} jours</button>`).join("")}</div>
+    <div class="grid2">
+      ${chart("Nouveaux membres", "Personnes qui ont tapé le code, par jour", daily, ["new"], ["#6B4EE6"])}
+      ${chart("Présents", "Personnes qui ont ouvert Héyo, par jour", daily, ["active"], ["#14804A"])}
+      ${chart("Messages", "Privés (violet) et de groupe (lilas), par jour", daily, ["messages", "group_messages"], ["#6B4EE6", "#B9A2FF"])}
+      ${chart("Le mur", "Publications (pêche) et réponses (turquoise), par jour", daily, ["posts", "replies"], ["#FFB38A", "#7FD8E6"])}
+      ${chart("Héyos", "Bulles envoyées entre voisins, par jour", daily, ["heyos"], ["#B9A2FF"])}
+      ${chart("Commerçants", "Demandes et ajouts, par jour", daily, ["shops"], ["#D9FF4D"])}
+    </div>
+    <h2>Le parcours des membres</h2>
+    <p class="sub">Combien franchissent chaque étape. La plus grosse chute montre où l’appli perd des gens.</p>
+    <div class="card funnel">${steps.map(([k, l], i) => { const v = f[k] || 0, prev = i ? f[steps[i - 1][0]] || 0 : v; return `<div class="fun"><span>${l}${i ? `<small>${pct(v, f.code)} du départ${i && prev ? ` · ${pct(v, prev)} de l’étape d’avant` : ""}</small>` : ""}</span><span class="bar"><i style="width:${f.code ? Math.round(100 * v / f.code) : 0}%"></i></span><em>${fmt(v)}</em></div>`; }).join("")}</div>
+    <h2>Les sorties les plus suivies</h2>
+    ${(stats.top_events || []).length ? `<div class="tblw"><table><tr><th>Sortie</th><th>Date</th><th>Lieu</th><th class="n">« J’y vais »</th></tr>${stats.top_events.map(e => `<tr><td>${esc(e.title)}</td><td>${esc(e.date || "")}</td><td>${esc(zoneText(e.place) || e.place || "")}</td><td class="n"><b>${e.n}</b></td></tr>`).join("")}</table></div>` : `<p class="empty">Personne n’a encore dit « J’y vais ».</p>`}`;
+}
+function shopCard(s) {
+  const late = s.next_date && s.next_date <= today() && !["partenaire", "refuse"].includes(s.status);
+  const hist = (s.history || []).map(h => `${d(h.at)} : ${STATUS[h.from] ? STATUS[h.from] + " → " : ""}${STATUS[h.to] || h.to}${h.note ? " (" + esc(h.note) + ")" : ""}`).join(" · ");
+  return `<article class="shop${late ? " late" : ""}" data-id="${esc(s.id)}">
+    <div class="h"><b>${esc(s.shop)}</b><span class="tag ${STATUS_TAG[s.status] || ""}">${STATUS[s.status] || s.status}</span>${late ? `<span class="tag warn">à relancer</span>` : ""}<span class="meta">${esc(KINDS[s.kind] || s.kind)} · ${esc(zoneText(s.zone))}${s.addr ? " · " + esc(s.addr) : ""}</span></div>
+    ${answers(s)}
+    <div class="meta">${s.source === "prospection" ? "Ajouté par toi (prospection)" : s.role === "owner" ? "Le commerçant a demandé à rejoindre Héyo" : "Recommandé par un voisin"} · ${d(s.created_at)}${s.note ? ` · « ${esc(s.note)} »` : ""}</div>
+    <div class="f">
+      <label>Statut<select data-k="status">${Object.entries(STATUS).map(([k, l]) => `<option value="${k}"${s.status === k ? " selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label>Contact (téléphone, e-mail)<input data-k="contact" value="${esc(s.contact || "")}" maxlength="120"></label>
+      <label>Prochaine action<input data-k="next_action" value="${esc(s.next_action || "")}" maxlength="200" placeholder="Ex. passer le voir mardi"></label>
+      <label>Date de relance<input data-k="next_date" type="date" value="${esc(s.next_date || "")}"></label>
+    </div>
+    <label>Présentation (facultatif, affichée dans l’onglet Avantages)<textarea data-k="blurb" maxlength="300" placeholder="Ex. boulangerie bio, pain au levain, ouverte le dimanche">${esc(s.blurb || "")}</textarea></label>
+    <label>Offre aux voisins (facultatif)<input data-k="offer" value="${esc(s.offer || "")}" maxlength="160" placeholder="Ex. un café offert pour ton premier passage"></label>
+    <label>Ta note<textarea data-k="admin_note" maxlength="1000">${esc(s.admin_note || "")}</textarea></label>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${s.status === "partenaire" ? `<span class="tag go">Partenaire depuis le ${d(s.partner_since || s.updated_at)} · visible dans Avantages</span>` : `<button class="btn sm" data-accept="${esc(s.id)}" style="background:#14804A">Accepter comme partenaire</button>`}<button class="btn sm" data-save="${esc(s.id)}">Enregistrer</button><button class="btn sm ghost" data-del="${esc(s.id)}">Effacer</button>${hist ? `<span class="hist">Historique : ${hist}</span>` : ""}</div>
+  </article>`;
+}
+function viewShops() {
+  const { shops, ov } = ST.data, f = ST.shopsFilter;
+  const counts = Object.fromEntries(Object.keys(STATUS).map(k => [k, shops.filter(s => s.status === k).length]));
+  const late = shops.filter(s => s.next_date && s.next_date <= today() && !["partenaire", "refuse"].includes(s.status));
+  const list = f === "all" ? shops : f === "late" ? late : shops.filter(s => s.status === f);
+  const recos = {}; shops.filter(s => s.role === "fan").forEach(s => { const k = s.shop.toLowerCase().trim() + "|" + s.zone; recos[k] = (recos[k] || 0) + 1; });
+  const multi = Object.entries(recos).filter(([, n]) => n > 1);
+  const pw = ov.perks_wait_by_zone || {};
+  return `<h1>Commerçants</h1><p class="sub">Toutes les demandes faites dans l’onglet Avantages et les commerces que tu démarches. Change le statut au fil de tes échanges : l’historique se remplit tout seul.</p>
+    <p class="note"><b>Accepter un commerçant :</b> ajoute si tu veux une présentation et une offre (les deux sont facultatives), puis « Accepter comme partenaire ». Il apparaît aussitôt dans l’onglet Avantages de son quartier, et les voisins qui ont demandé « Préviens-moi » reçoivent une notification. S’il a fait sa demande depuis l’appli, c’est son propre compte : ses événements s’affichent sur sa fiche et son profil porte le badge « Commerçant partenaire ». Pour le retirer, change son statut.</p>
+    <div class="tools"><button class="chip" data-sf="all" aria-pressed="${f === "all"}">Tous<b>${shops.length}</b></button>${Object.entries(STATUS).map(([k, l]) => `<button class="chip" data-sf="${k}" aria-pressed="${f === k}">${l}<b>${counts[k]}</b></button>`).join("")}<button class="chip" data-sf="late" aria-pressed="${f === "late"}">À relancer<b>${late.length}</b></button>
+      <span style="margin-left:auto"></span><button class="btn ghost sm" id="csv-shops">Exporter (tableur)</button></div>
+    <details class="card" style="margin-bottom:14px"><summary><b>+ Ajouter un commerce que tu démarches</b></summary>
+      <form class="form-add" id="f-add" style="margin-top:10px">
+        <input name="shop" placeholder="Nom du commerce" required maxlength="80">
+        <select name="kind">${Object.entries(KINDS).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select>
+        <select name="zone">${ZONES.map(z => `<option value="${z}">${zoneText(z)}</option>`).join("")}</select>
+        <input name="addr" placeholder="Adresse" maxlength="120">
+        <input name="contact" placeholder="Téléphone ou e-mail" maxlength="120">
+        <input name="next_action" placeholder="Prochaine action" maxlength="200">
+        <input name="next_date" type="date">
+        <button class="btn" type="submit">Ajouter</button>
+      </form></details>
+    <div class="shops">${list.map(shopCard).join("") || `<p class="empty">Rien dans cette catégorie.</p>`}</div>
+    <h2>La demande des voisins</h2>
+    <div class="grid2">
+      <div class="card"><h3>Voisins qui attendent les Avantages</h3><p class="muted">Ils ont appuyé sur « Préviens-moi » : un argument concret à montrer aux commerçants.</p>${Object.keys(pw).length ? `<table>${Object.entries(pw).sort((a, b) => b[1] - a[1]).map(([z, n]) => `<tr><td>${esc(zoneText(z))}</td><td class="n"><b>${n}</b></td></tr>`).join("")}</table>` : `<p class="empty">Personne pour l’instant.</p>`}</div>
+      <div class="card"><h3>Commerces recommandés plusieurs fois</h3><p class="muted">Les plus demandés par les voisins.</p>${multi.length ? `<table>${multi.sort((a, b) => b[1] - a[1]).map(([k, n]) => `<tr><td>${esc(k.split("|")[0])} · ${esc(zoneText(k.split("|")[1]))}</td><td class="n"><b>${n}</b></td></tr>`).join("")}</table>` : `<p class="empty">Pas encore de commerce recommandé deux fois.</p>`}</div>
+    </div>`;
+}
+function viewMembers() {
+  const all = ST.data.members, q = ST.memQ.toLowerCase(), f = ST.memF, [k, dir] = ST.memSort, wk = Date.now() - 7 * 864e5;
+  let list = all.filter(m => !q || (m.name || "").toLowerCase().includes(q) || zoneText(m.zone).toLowerCase().includes(q));
+  list = list.filter(m => f === "all" || (f === "profile" && m.name) || (f === "noprofile" && !m.name) || (f === "login" && m.has_login) || (f === "push" && m.has_push) || (f === "active" && m.last_active && new Date(m.last_active) > wk) || (f === "asleep" && m.name && (!m.last_active || new Date(m.last_active) <= wk)) || (f === "banned" && m.banned));
+  list.sort((a, b) => { const x = a[k] ?? "", y = b[k] ?? ""; return (x > y ? 1 : x < y ? -1 : 0) * dir; });
+  const cols = [["name", "Prénom"], ["zone", "Quartier"], ["joined_at", "Arrivée"], ["last_active", "Dernière présence"], ["days_30", "Jours présents (30 j)", 1], ["posts", "Publications", 1], ["replies", "Réponses", 1], ["going", "J’y vais", 1], ["friends", "Amis", 1]];
+  return `<h1>Membres</h1><p class="sub">${fmt(all.length)} membres, dont ${fmt(all.filter(m => m.name).length)} avec un profil. Jamais d’e-mail ni de message privé ici. Clique sur un titre de colonne pour trier.</p>
+    <div class="tools"><input id="mq" placeholder="Chercher un prénom, un quartier" value="${esc(ST.memQ)}" style="min-width:240px">
+      ${[["all", "Tous"], ["profile", "Avec profil"], ["noprofile", "Sans profil"], ["active", "Présents cette semaine"], ["asleep", "Endormis (+7 j)"], ["push", "Notifications"], ["login", "Comptes protégés"], ["banned", "Exclus"]].map(([v, l]) => `<button class="chip" data-mf="${v}" aria-pressed="${f === v}">${l}</button>`).join("")}
+      <span style="margin-left:auto"></span><button class="btn ghost sm" id="csv-members">Exporter (tableur)</button></div>
+    <div class="tblw"><table><tr>${cols.map(([c, l, n]) => `<th class="${n ? "n" : ""}" data-sort="${c}">${l}${k === c ? (dir > 0 ? " ↑" : " ↓") : ""}</th>`).join("")}<th>Statut</th></tr>
+      ${list.slice(0, 800).map(m => `<tr><td>${m.name ? esc(m.name) : `<span style="color:var(--ink-3)">sans profil</span>`}</td><td>${esc(zoneText(m.zone))}</td><td>${d(m.joined_at)}</td><td>${m.last_active ? d(m.last_active) : "–"}</td><td class="n">${m.days_30 || 0}</td><td class="n">${m.posts}</td><td class="n">${m.replies}</td><td class="n">${m.going}</td><td class="n">${m.friends}</td><td>${m.banned ? `<span class="tag no">exclu·e</span> ` : ""}${m.has_login ? `<span class="tag go">protégé</span> ` : ""}${m.has_push ? `<span class="tag">notifs</span>` : ""}</td></tr>`).join("")}
+    </table></div>`;
+}
+function viewZones() {
+  const { members, shops, ov } = ST.data, wk = Date.now() - 7 * 864e5, z = {};
+  const get = k => z[k] || (z[k] = { profiles: 0, active: 0, posts: 0, going: 0, shops: 0, partners: 0, wait: 0 });
+  members.forEach(m => { if (!m.zone || !m.name) return; const x = get(m.zone); x.profiles++; if (m.last_active && new Date(m.last_active) > wk) x.active++; x.posts += m.posts; x.going += m.going; });
+  shops.forEach(s => { const x = get(s.zone); x.shops++; if (s.status === "partenaire") x.partners++; });
+  Object.entries(ov.perks_wait_by_zone || {}).forEach(([k, n]) => { get(k).wait += n; });
+  const rows = Object.entries(z).sort((a, b) => b[1].profiles - a[1].profiles);
+  return `<h1>Quartiers</h1><p class="sub">Où Héyo prend, et où aller chercher des commerçants.</p>
+    <div class="tblw"><table><tr><th>Quartier</th><th class="n">Profils</th><th class="n">Présents (7 j)</th><th class="n">Publications</th><th class="n">J’y vais</th><th class="n">Voisins à prévenir</th><th class="n">Commerçants suivis</th><th class="n">Partenaires</th></tr>
+    ${rows.map(([k, x]) => `<tr><td><b>${esc(zoneText(k))}</b></td><td class="n">${x.profiles}</td><td class="n">${x.active}</td><td class="n">${x.posts}</td><td class="n">${x.going}</td><td class="n">${x.wait}</td><td class="n">${x.shops}</td><td class="n">${x.partners}</td></tr>`).join("") || `<tr><td colspan="8" class="empty">Pas encore de données.</td></tr>`}</table></div>`;
+}
+/* Liste d'attente publique (page attente.html) : le vrai décompte par ville et par quartier */
+function viewWait() {
+  const w = ST.data.wait || {}, rows = w.rows || [], byC = w.by_city || [], byQ = w.by_quartier || [];
+  return `<h1>Liste d’attente</h1><p class="sub">Les personnes inscrites sur la page publique (attente.html), avec leur accord pour recevoir un e-mail à l’ouverture de leur quartier. C’est ce décompte qui donne le vrai classement des quartiers, et les villes qui réclament Héyo. ${w.left ? `${w.left} désinscription${w.left > 1 ? "s" : ""}.` : ""}</p>
+    <div class="kpis">${byC.slice(0, 6).map(c => `<div class="kpi"><b>${c.n}</b><span>${esc(c.city)}</span></div>`).join("") || `<div class="kpi"><b>0</b><span>inscrit pour l’instant</span></div>`}</div>
+    <h2>Classement des quartiers</h2>
+    <div class="tblw"><table><tr><th>#</th><th>Ville</th><th>Quartier</th><th class="n">Inscrits</th></tr>${byQ.map((q, i) => `<tr><td>${i + 1}</td><td>${esc(q.city)}</td><td><b>${esc(q.quartier)}</b></td><td class="n">${q.n}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">Pas encore d’inscrits.</td></tr>`}</table></div>
+    <h2 style="display:flex;align-items:center;gap:12px">Les inscrits <span style="margin-left:auto"></span><button class="btn ghost sm" id="csv-wait">Exporter (tableur)</button></h2>
+    <div class="tblw"><table><tr><th>Date</th><th>Prénom</th><th>E-mail</th><th>Ville</th><th>Quartier</th><th></th></tr>${rows.map(r => `<tr><td style="white-space:nowrap">${d(r.created_at)}</td><td>${esc(r.first_name || "–")}</td><td>${esc(r.email)}</td><td>${esc(r.city)}</td><td>${esc(r.quartier || "–")}</td><td><button class="btn ghost sm" data-wdel="${r.id}">Effacer</button></td></tr>`).join("") || `<tr><td colspan="6" class="empty">Pas encore d’inscrits.</td></tr>`}</table></div>`;
+}
+function viewContent() {
+  const c = ST.data.content || {}, posts = c.posts || [], evs = c.events || [];
+  const T = { sortie: "Sortie à plusieurs", entraide: "Entraide", don: "Don", perdu: "Perdu / trouvé", question: "Question", bonplan: "Bon plan" };
+  return `<h1>Contenus publics</h1><p class="sub">Ce que les voisins publient sur les murs et les sorties qu’ils proposent (contenus visibles par tous). Pour retirer quelque chose, passe par la Modération dans l’appli.</p>
+    <h2>Derniers messages sur les murs</h2>
+    ${posts.length ? `<div class="tblw"><table><tr><th>Date</th><th>Qui</th><th>Quartier</th><th>Type</th><th>Message</th></tr>${posts.map(p => `<tr><td style="white-space:nowrap">${d(+p.at)}</td><td>${esc(p.name || "–")}</td><td>${esc(zoneText(p.zone))}</td><td>${esc(T[p.type] || p.type || "")}</td><td>${esc(p.text)}</td></tr>`).join("")}</table></div>` : `<p class="empty">Aucun message pour l’instant.</p>`}
+    <h2>Sorties proposées par les voisins</h2>
+    ${evs.length ? `<div class="tblw"><table><tr><th>Date</th><th>Sortie</th><th>Lieu</th><th>Quartier</th><th>Proposée par</th></tr>${evs.map(e => `<tr><td style="white-space:nowrap">${esc(e.date || "")} ${esc(e.time || "")}</td><td>${esc(e.title)}</td><td>${esc(e.venue || "")}</td><td>${esc(zoneText(e.zone))}</td><td>${esc(e.name || "–")}</td></tr>`).join("")}</table></div>` : `<p class="empty">Aucune sortie proposée pour l’instant.</p>`}`;
+}
+
+/* ---------- rendu et actions ---------- */
+const VIEWS = { home: ["Tableau de bord", viewHome], shops: ["Commerçants", viewShops], members: ["Membres", viewMembers], zones: ["Quartiers", viewZones], wait: ["Liste d’attente", viewWait], content: ["Contenus", viewContent] };
+function render() {
+  const late = ST.data.shops.filter(s => (s.status === "nouveau") || (s.next_date && s.next_date <= today() && !["partenaire", "refuse"].includes(s.status))).length;
+  $("#app").innerHTML = `<div class="top"><b>h<i>é</i>yo · admin</b><nav>${Object.entries(VIEWS).map(([k, [l]]) => `<button data-tab="${k}" aria-pressed="${ST.tab === k}">${l}${k === "shops" && late ? ` (${late})` : ""}</button>`).join("")}</nav>
+    <span class="r"><button class="btn sm ghost" id="reload">Actualiser</button><a href="./" style="color:#D8CFF7">Ouvrir l’appli</a></span></div>
+    <main class="wrap">${VIEWS[ST.tab][1]()}</main>`;
+}
+function csv(rows, name) {
+  /* a cell typed by the public that starts like a formula (=, +, -, @) is neutralised before Excel or Numbers opens it */
+  const cell = v => { let x = String(v ?? ""); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return `"${x.replace(/"/g, '""')}"`; };
+  const s = rows.map(r => r.map(cell).join(";")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + s], { type: "text/csv;charset=utf-8" })); a.download = name; a.click();
+}
+document.addEventListener("click", async e => {
+  const t = e.target.closest("button,th"); if (!t) return;
+  if (t.dataset.tab) { ST.tab = t.dataset.tab; render(); return scrollTo(0, 0); }
+  if (t.id === "reload") { t.textContent = "…"; await load(); return render(); }
+  if (t.dataset.days) { ST.days = +t.dataset.days; await load(); return render(); }
+  if (t.dataset.sf) { ST.shopsFilter = t.dataset.sf; return render(); }
+  if (t.dataset.mf) { ST.memF = t.dataset.mf; return render(); }
+  if (t.dataset.sort) { const k = t.dataset.sort; ST.memSort = [k, ST.memSort[0] === k ? -ST.memSort[1] : -1]; return render(); }
+  if (t.dataset.save || t.dataset.accept) {
+    const card = t.closest(".shop"), p = {};
+    card.querySelectorAll("[data-k]").forEach(el => { p[el.dataset.k] = el.value; });
+    if (t.dataset.accept) {
+      if (!confirm(`Accepter « ${card.querySelector(".h b").textContent} » comme partenaire ?\n\nIl apparaîtra dans l’onglet Avantages de son quartier (avec sa présentation et son offre s’il en a une), et les voisins qui ont demandé « Préviens-moi » recevront une notification.`)) return;
+      p.status = "partenaire";
+    }
+    t.disabled = true; t.textContent = "…";
+    const { error } = await SB.rpc("admin_set_merchant2", { rid: t.dataset.save || t.dataset.accept, p });
+    if (error) { t.disabled = false; t.textContent = "Réessayer"; return alert("Pas enregistré : " + error.message); }
+    await load(); return render();
+  }
+  if (t.dataset.del) {
+    if (!confirm("Effacer définitivement cette fiche commerçant ? C’est irréversible.")) return;
+    const { error } = await SB.from("merchant_requests").delete().eq("id", t.dataset.del);
+    if (error) return alert("Pas effacé : " + error.message);
+    await load(); return render();
+  }
+  if (t.id === "csv-shops") return csv([["Commerce", "Type", "Quartier", "Adresse", "Contact", "Origine", "Prénom", "Rôle", "À rappeler", "Intéressé par", "En ligne", "A connu Héyo par", "Statut", "Présentation", "Offre aux voisins", "Prochaine action", "Relance", "Note", "Créé le"], ...ST.data.shops.map(s => [s.shop, KINDS[s.kind] || s.kind, zoneText(s.zone), s.addr, s.contact, s.source === "prospection" ? "Prospection" : s.role === "owner" ? "Demande du commerçant" : "Recommandation", (s.answers || {}).first, ROLES[(s.answers || {}).role], CALL[(s.answers || {}).call], ((s.answers || {}).wants || []).map(k => WANTS[k] || k).join(", "), (s.answers || {}).web, FROM[(s.answers || {}).from], STATUS[s.status] || s.status, s.blurb, s.offer, s.next_action, s.next_date, s.admin_note, d(s.created_at)])], `Héyo - commerçants (${today()}).csv`);
+  if (t.id === "csv-wait") return csv([["Date", "Prénom", "E-mail", "Ville", "Quartier", "Consentement"], ...(ST.data.wait.rows || []).map(r => [d(r.created_at), r.first_name, r.email, r.city, r.quartier, r.consent_text])], `Héyo - liste d'attente (${today()}).csv`);
+  if (t.dataset.wdel) { if (!confirm("Effacer définitivement cette inscription ? (à faire si la personne le demande)")) return; const { error } = await SB.rpc("admin_waitlist_delete", { p_id: +t.dataset.wdel }); if (error) return alert("Pas effacé : " + error.message); await load(); return render(); }
+  if (t.id === "csv-members") return csv([["Prénom", "Quartier", "Arrivée", "Dernière présence", "Jours présents (30 j)", "Publications", "Réponses", "J'y vais", "Amis", "Notifications", "Compte protégé", "Exclu"], ...ST.data.members.map(m => [m.name || "(sans profil)", zoneText(m.zone), d(m.joined_at), m.last_active ? d(m.last_active) : "", m.days_30, m.posts, m.replies, m.going, m.friends, m.has_push ? "oui" : "", m.has_login ? "oui" : "", m.banned ? "oui" : ""])], `Héyo - membres (${today()}).csv`);
+});
+document.addEventListener("submit", async e => {
+  if (e.target.id !== "f-add") return;
+  e.preventDefault();
+  const p = Object.fromEntries(new FormData(e.target).entries());
+  if (!p.shop || p.shop.trim().length < 2) return alert("Écris le nom du commerce.");
+  const { error } = await SB.rpc("admin_add_merchant", { p });
+  if (error) return alert("Pas ajouté : " + error.message);
+  ST.shopsFilter = "all"; await load(); render();
+});
+document.addEventListener("input", e => { if (e.target.id === "mq") { ST.memQ = e.target.value; const pos = e.target.selectionStart; render(); const i = $("#mq"); if (i) { i.focus(); i.setSelectionRange(pos, pos); } } });
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "fr.heyo.quartier",
+      "sha256_cert_fingerprints": [
+        "CC:28:9D:89:E8:6E:CD:69:C5:20:CC:22:02:04:8B:C7:EE:D8:F5:A9:64:17:C2:2A:26:1E:4E:82:A1:9E:63:1D"
+      ]
+    }
+  }
+]
